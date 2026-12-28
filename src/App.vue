@@ -39,7 +39,7 @@
           </tr>
         </tbody>
       </table>
-      <div v-if="!game.completed">
+      <div v-if="!game.completed && !dealInProgress">
         <button v-if="deleteLastDeal" @click="deleteDeal">stryk runda</button>
       </div>
     </div>
