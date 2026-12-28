@@ -3,7 +3,6 @@
   <div><span>{{ wins.we }}</span> - <span>{{ wins.they }}</span></div>
   <div v-if="!gameStarted">
     <button @click="startGame">starta spel</button>
-    <button v-if="deleteLastDeal" @click="deleteDeal">stryk runda</button>
   </div>
   <div v-if="gameStarted">
   <div v-if="dealInProgress">
@@ -24,7 +23,6 @@
   <div v-else>
     <button @click="stopGame">avsluta spel</button>
     <button @click="newDeal">ny runda</button>
-    <button v-if="deleteLastDeal" @click="deleteDeal">stryk runda</button>
   </div>
   </div>
   <div v-if="games.length">
@@ -41,6 +39,9 @@
           </tr>
         </tbody>
       </table>
+      <div v-if="!game.completed">
+        <button v-if="deleteLastDeal" @click="deleteDeal">stryk runda</button>
+      </div>
     </div>
   </div>
   </div>
@@ -60,8 +61,11 @@ export default {
     const games = ref([])
     const gameStarted = ref(null)
     const startGame = () => {
+      if (games.value.length > 0) {
+        games.value[0].completed = true
+      }
       let newId = games.value.length + 1
-      games.value.unshift({"id":newId, "we":0, "they":0, "deals":[]})
+      games.value.unshift({"id":newId, "we":0, "they":0, "deals":[], "completed": false})
       gameStarted.value = 1
     }
     const stopGame = () => {
@@ -82,6 +86,7 @@ export default {
         if (wins.value.last == "they" && wins.value.they > 0) {
           wins.value.they--
         }
+        games.value[index].completed = false
         gameStarted.value = 1
       }
       games.value[index].deals.pop()
