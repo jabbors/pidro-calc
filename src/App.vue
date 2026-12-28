@@ -1,7 +1,10 @@
 <template>
   <span>Ställning</span>
   <div><span>{{ wins.we }}</span> - <span>{{ wins.they }}</span></div>
-  <div v-if="!gameStarted"><button @click="startGame">starta spel</button></div>
+  <div v-if="!gameStarted">
+    <button @click="startGame">starta spel</button>
+    <button v-if="deleteLastDeal" @click="deleteDeal">stryk runda</button>
+  </div>
   <div v-if="gameStarted">
   <div v-if="dealInProgress">
     <div v-if="!dealTeam">
@@ -53,7 +56,7 @@ export default {
   components: {
   },
   setup() {
-    const wins = ref({"we": 0, "they":0})
+    const wins = ref({"we": 0, "they":0, last:""})
     const games = ref([])
     const gameStarted = ref(null)
     const startGame = () => {
@@ -72,6 +75,15 @@ export default {
     const deleteLastDeal = ref(null)
     const deleteDeal = () => {
       let index = 0
+      if (gameStarted.value == null) {
+        if (wins.value.last == "we" && wins.value.we > 0) {
+          wins.value.we--
+        }
+        if (wins.value.last == "they" && wins.value.they > 0) {
+          wins.value.they--
+        }
+        gameStarted.value = 1
+      }
       games.value[index].deals.pop()
       if (games.value[index].deals.length > 0) {
         games.value[index].we = games.value[index].deals.at(-1).we
@@ -118,17 +130,22 @@ export default {
       deleteLastDeal.value = 1
       if (we >= 62 || they >=62) {
         stopGame()
+        deleteLastDeal.value = 1
         if (dealTeam.value == "we") {
           if (we >= 62) {
             wins.value.we++
+            wins.value.last = "we"
           } else {
             wins.value.they++
+            wins.value.last = "they"
           }
         } else {
           if (they >= 62) {
             wins.value.they++
+            wins.value.last = "they"
           } else {
             wins.value.we++
+            wins.value.last = "we"
           }
         }
       }
